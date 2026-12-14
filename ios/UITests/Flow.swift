@@ -5,17 +5,20 @@ final class Flow: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-earthquakesOnly", "NO"]
         app.launch()
-        let layers = app.webViews.buttons["LAYERS"].firstMatch
+        let layers = app.webViews.switches["LAYERS"].firstMatch
         guard layers.waitForExistence(timeout: 90) else {
             return XCTFail("OSIRIS mobile navigation did not load")
         }
-        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hittable == true"), object: layers)
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: layers)
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed)
         let home = XCTAttachment(screenshot: app.screenshot())
         home.lifetime = .keepAlways
         add(home)
         layers.tap()
-        XCTAssertTrue(app.webViews.staticTexts["LAYERS & STATS"].firstMatch.waitForExistence(timeout: 30))
+        let panelTitle = app.webViews.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS[c] %@", "LAYERS & STATS")
+        ).firstMatch
+        XCTAssertTrue(panelTitle.waitForExistence(timeout: 30))
         let panel = XCTAttachment(screenshot: app.screenshot())
         panel.lifetime = .keepAlways
         add(panel)
