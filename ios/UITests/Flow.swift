@@ -1,8 +1,29 @@
 import XCTest
 
 final class Flow: XCTestCase {
+    @MainActor func testDashboard() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-earthquakesOnly", "NO"]
+        app.launch()
+        let layers = app.webViews.buttons["LAYERS"].firstMatch
+        guard layers.waitForExistence(timeout: 90) else {
+            return XCTFail("OSIRIS mobile navigation did not load")
+        }
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hittable == true"), object: layers)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed)
+        let home = XCTAttachment(screenshot: app.screenshot())
+        home.lifetime = .keepAlways
+        add(home)
+        layers.tap()
+        XCTAssertTrue(app.webViews.staticTexts["LAYERS & STATS"].firstMatch.waitForExistence(timeout: 30))
+        let panel = XCTAttachment(screenshot: app.screenshot())
+        panel.lifetime = .keepAlways
+        add(panel)
+    }
+
     @MainActor func testLiveFeed() {
         let app = XCUIApplication()
+        app.launchArguments = ["-earthquakesOnly", "YES"]
         app.launch()
         let row = app.buttons.matching(identifier: "eventRow").firstMatch
         guard row.waitForExistence(timeout: 30) else {
@@ -20,7 +41,7 @@ final class Flow: XCTestCase {
 
     @MainActor func testBrowse() {
         let app = XCUIApplication()
-        app.launchArguments = ["--fixture"]
+        app.launchArguments = ["-earthquakesOnly", "YES", "--fixture"]
         app.launch()
         let row = app.buttons["eventRow"]
         XCTAssertTrue(row.waitForExistence(timeout: 20))

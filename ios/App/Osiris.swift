@@ -3,8 +3,15 @@ import MapKit
 
 @main
 struct Osiris: App {
+    @AppStorage("earthquakesOnly") private var earthquakesOnly = false
+
     var body: some Scene {
-        WindowGroup { Earthquakes().preferredColorScheme(.dark) }
+        WindowGroup {
+            Group {
+                if earthquakesOnly { Earthquakes() }
+                else { Dashboard() }
+            }.preferredColorScheme(.dark)
+        }
     }
 }
 
