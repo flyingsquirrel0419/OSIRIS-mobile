@@ -4,8 +4,8 @@ final class Flow: XCTestCase {
     @MainActor func testLiveFeed() {
         let app = XCUIApplication()
         app.launch()
-        let row = app.buttons.matching(identifier: "eventRow").firstMatch
-        guard row.waitForExistence(timeout: 30) else {
+        let row = app.collectionViews.buttons.matching(identifier: "eventRow").firstMatch
+        guard row.waitForExistence(timeout: 90) else {
             return XCTFail("No live USGS events appeared")
         }
         let title = row.label
